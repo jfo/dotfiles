@@ -114,7 +114,16 @@ Plug 'neomake/neomake'
 Plug 'neovim/nvim-lspconfig'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 Plug 'pasky/claude.vim'
-Plug 'prettier/vim-prettier'
+" Installs the bundled prettier fallback. Also patches the resolver: nvim 0.12's
+" executable() rejects the number -1 it returns when no node_modules prettier
+" is found (E1174). Drop the sed once upstream fixes it. If PlugUpdate ever
+" refuses to merge, run `git checkout .` in ~/.vim/plugged/vim-prettier.
+" Global function: Plug evaluates its args in plug.vim's scope, so s: fails.
+function! PrettierPostInstall(info) abort
+  !npm install --omit=dev --no-package-lock --no-audit --no-fund
+  silent !sed -i '' '/TraverseAncestorDirSearch/,/endfunction/s/return -1/return ""/' autoload/prettier/resolver/executable.vim
+endfunction
+Plug 'prettier/vim-prettier', { 'do': function('PrettierPostInstall') }
 " consider [oil](https://github.com/stevearc/oil.nvim) as a replacement for
 " nerdtree
 Plug 'scrooloose/nerdtree'
