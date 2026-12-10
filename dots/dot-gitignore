@@ -19,4 +19,5 @@ jfo*
 node_modules
 terraform*
 zig-cache
+.zig-cache
 zig-out
