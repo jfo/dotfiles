@@ -156,3 +156,10 @@ function tt --description "Toggle light/dark theme for ghostty, neovim and k9s"
 end
 
 eval "$(/opt/homebrew/bin/brew shellenv fish)"
+
+# ZVM
+set -gx ZVM_INSTALL "$HOME/.zvm/self"
+if test -d "$ZVM_INSTALL"
+    set -gx PATH $PATH "$HOME/.zvm/bin"
+    set -gx PATH $PATH "$ZVM_INSTALL"
+end

@@ -3,10 +3,17 @@
     "defaultMode": "auto"
   },
   "model": "opus[1m]",
-  "enabledPlugins": {},
+  "enabledPlugins": {
+    "typescript-lsp@claude-plugins-official": true
+  },
   "alwaysThinkingEnabled": true,
   "effortLevel": "high",
   "tui": "fullscreen",
+  "voice": {
+    "enabled": true,
+    "mode": "hold"
+  },
   "theme": "auto",
-  "agentPushNotifEnabled": true
+  "agentPushNotifEnabled": true,
+  "voiceEnabled": true
 }
