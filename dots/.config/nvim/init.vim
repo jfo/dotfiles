@@ -2,6 +2,11 @@ set runtimepath^=~/.vim runtimepath+=~/.vim/after
 let &packpath = &runtimepath
 let g:NERDTreeSortOrder = ['*']
 
+" Keep NERDTree (same behaviour as before 0.13). I'd recommend this one:
+let g:loaded_nvim_dir_plugin = 1
+" Use the built-in browser instead:
+" let g:NERDTreeHijackNetrw = 0
+
 " quickly reload config
 map <silent> <leader>V :source ~/.config/nvim/init.vim<CR>:filetype detect<CR>:exe ":echo 'init.vim reloaded'"<CR>
 

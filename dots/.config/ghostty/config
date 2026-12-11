@@ -1,5 +1,6 @@
 command = /opt/homebrew/bin/fish
 font-family = Hack
+font-size = 11
 mouse-hide-while-typing = true
 
 window-decoration = true
