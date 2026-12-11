@@ -1,11 +1,12 @@
 # The following lines were added by Docker Desktop to add commands to your PATH.
 export PATH="$PATH:/Users/jfo/.docker/bin"
 # End of Docker Desktop section.
-
 set -gx EDITOR nvim
 set -gx FZF_DEFAULT_COMMAND 'ag --hidden --ignore .git -g ""'
 set -gx HOMEBREW_NO_INSTALL_CLEANUP 1
 set -x BAT_THEME "gruvbox-dark"
+
+set -gx OLLAMA_NO_CLOUD 1
 # k9s defaults to ~/Library/Application Support/k9s on macOS, which stow does
 # not target. Point it at the stowed config instead.
 set -gx K9S_CONFIG_DIR $HOME/.config/k9s
