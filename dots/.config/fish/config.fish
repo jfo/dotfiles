@@ -7,6 +7,10 @@ set -gx HOMEBREW_NO_INSTALL_CLEANUP 1
 set -x BAT_THEME "gruvbox-dark"
 
 set -gx OLLAMA_NO_CLOUD 1
+set -gx OLLAMA_KEEP_ALIVE '5m'
+set -gx OLLAMA_MAX_LOADED_MODELS 1
+# set -gx OLLAMA_NUM_PARALLEL 1
+
 # k9s defaults to ~/Library/Application Support/k9s on macOS, which stow does
 # not target. Point it at the stowed config instead.
 set -gx K9S_CONFIG_DIR $HOME/.config/k9s
