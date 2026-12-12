@@ -182,10 +182,6 @@ autocmd FileType sild set commentstring=;\ %s
 autocmd FileType hex set commentstring=#\ %s
 autocmd FileType c setlocal commentstring=\/\/\ %s
 
-" gq formats with prettier (LspAttach in init-post.lua clears formatexpr so
-" this isn't overridden by the language server)
-autocmd FileType typescript,typescriptreact setlocal formatprg=prettier\ --stdin-filepath\ %
-
 au BufRead,BufNewFile *.sld set filetype=scheme
 
 " typing λ

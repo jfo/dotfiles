@@ -197,12 +197,28 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     client.server_capabilities.semanticTokensProvider = nil
-    -- formatexpr beats formatprg for gq; keep formatprg where one is set
-    if vim.bo[args.buf].formatprg ~= '' then
-      vim.bo[args.buf].formatexpr = ''
-    end
   end,
 });
+
+-- :Prettier formats the whole buffer, keeping the view. On error the buffer is
+-- left alone and prettier's message is shown. Prefers the project's prettier.
+vim.api.nvim_create_user_command('Prettier', function()
+  local buf = vim.api.nvim_get_current_buf()
+  local root = vim.fs.root(buf, 'node_modules')
+  local bin = root and vim.fs.joinpath(root, 'node_modules/.bin/prettier')
+  local cmd = (bin and vim.fn.executable(bin) == 1) and bin or 'prettier'
+  local input = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), '\n') .. '\n'
+  local res = vim.system({ cmd, '--stdin-filepath', vim.api.nvim_buf_get_name(buf) },
+    { stdin = input, text = true }):wait()
+  if res.code ~= 0 then
+    vim.notify(res.stderr, vim.log.levels.ERROR)
+    return
+  end
+  if res.stdout == input then return end
+  local view = vim.fn.winsaveview()
+  vim.api.nvim_buf_set_lines(buf, 0, -1, false, vim.split(res.stdout, '\n', { trimempty = true }))
+  vim.fn.winrestview(view)
+end, {})
 
 -- LSP keybindings
 local mappings = {
