@@ -154,20 +154,19 @@ end, { desc = "Diagnostics float" })
 -- customizing things a bit... but that will take some focus and A/B against
 -- the standard grammars in polyglot f.ex
 -- https://github.com/nvim-treesitter/nvim-treesitter?tab=readme-ov-file#highlight
-local treesitter_ok, treesitter = pcall(require, 'nvim-treesitter.configs')
-if treesitter_ok then
-  treesitter.setup {
-    auto_install = true,
-    highlight = {
-      enable = false,
-      -- languages specifically not highlighted:
-      -- disable = {},
-    },
-    indent = {
-      enable = true
-    }
-  }
-end
+--
+-- nvim-treesitter `main`: no setup/configs module; highlight and indent are
+-- opted into per filetype, and parsers + queries must be installed with
+-- :TSInstall <lang> (into stdpath('data')/site; needs the tree-sitter CLI).
+-- typescript: the regex syntax misparses `export { x, type Y }` as a type
+-- alias and breaks highlighting for the rest of the file.
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = { 'typescript', 'typescriptreact' },
+  callback = function()
+    vim.treesitter.start()
+    vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+  end,
+})
 
 -- https://github.com/neovim/neovim/issues/23526#issuecomment-1539580310
 -- much faster than the plugin, nasty as hell though
