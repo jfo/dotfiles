@@ -23,7 +23,6 @@ vim.o.signcolumn = 'yes'
 vim.o.mouse = 'a'
 vim.o.termguicolors = true
 
-vim.g.claude_api_key = os.getenv('CLAUDE_API_KEY') or ''
 vim.g.mapleader = '\\'
 
 require("ghostty-navigator").setup()
@@ -198,6 +197,10 @@ vim.api.nvim_create_autocmd("LspAttach", {
   callback = function(args)
     local client = vim.lsp.get_client_by_id(args.data.client_id)
     client.server_capabilities.semanticTokensProvider = nil
+    -- formatexpr beats formatprg for gq; keep formatprg where one is set
+    if vim.bo[args.buf].formatprg ~= '' then
+      vim.bo[args.buf].formatexpr = ''
+    end
   end,
 });
 

@@ -114,26 +114,11 @@ Plug 'RestartDK/ghostty-navigator.nvim'
 Plug 'jfo/vim-runners'
 Plug 'junegunn/fzf', { 'dir': '~/.fzf', 'do': './install --all' }
 Plug 'junegunn/fzf.vim'
-Plug 'mileszs/ack.vim'
-Plug 'moll/vim-node'
-Plug 'neomake/neomake'
 Plug 'neovim/nvim-lspconfig'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
-Plug 'pasky/claude.vim'
-" Installs the bundled prettier fallback. Also patches the resolver: nvim 0.12's
-" executable() rejects the number -1 it returns when no node_modules prettier
-" is found (E1174). Drop the sed once upstream fixes it. If PlugUpdate ever
-" refuses to merge, run `git checkout .` in ~/.vim/plugged/vim-prettier.
-" Global function: Plug evaluates its args in plug.vim's scope, so s: fails.
-function! PrettierPostInstall(info) abort
-  !npm install --omit=dev --no-package-lock --no-audit --no-fund
-  silent !sed -i '' '/TraverseAncestorDirSearch/,/endfunction/s/return -1/return ""/' autoload/prettier/resolver/executable.vim
-endfunction
-Plug 'prettier/vim-prettier', { 'do': function('PrettierPostInstall') }
 " consider [oil](https://github.com/stevearc/oil.nvim) as a replacement for
 " nerdtree
 Plug 'scrooloose/nerdtree'
-Plug 'tpope/vim-commentary'
 Plug 'tpope/vim-fugitive'
 Plug 'tpope/vim-rhubarb'
 Plug 'tpope/vim-surround'
@@ -168,13 +153,12 @@ nmap <F4> i<C-R>=strftime("%Y-%m-%d %a %I:%M %p")<CR><CR>-----------------------
 let g:ftplugin_sql_omni_key = '<Plug>DisableSqlOmni'
 let g:NERDTreeWinSize = 30
 
-" Ack!
-nnoremap <leader>a :Ack!<space>
-vnoremap <leader>a y:Ack! '<C-R>"'<CR>
-" silver searcher
-if executable('rg')
-  let g:ackprg = 'rg --vimgrep'
-endif
+" search with rg into the quickfix list (default grepprg adds -uu, which
+" searches ignored files like node_modules)
+set grepprg=rg\ --vimgrep
+autocmd QuickFixCmdPost grep cwindow
+nnoremap <leader>a :silent grep!<space>
+vnoremap <leader>a y:silent grep! '<C-R>"'<CR>
 
 " vim-runners
 nnoremap <LEADER>g :Run<CR>
@@ -193,15 +177,16 @@ nmap <C-P> :Files<CR>
 nmap <leader>b :Buffers<CR>
 nmap gl :Lines<CR>
 
-" commentary.vim comment strings
+" comment strings for the built-in gc
 autocmd FileType sild set commentstring=;\ %s
 autocmd FileType hex set commentstring=#\ %s
 autocmd FileType c setlocal commentstring=\/\/\ %s
 
-au BufRead,BufNewFile *.sld set filetype=scheme
+" gq formats with prettier (LspAttach in init-post.lua clears formatexpr so
+" this isn't overridden by the language server)
+autocmd FileType typescript,typescriptreact setlocal formatprg=prettier\ --stdin-filepath\ %
 
-let g:neomake_logfile='/tmp/neomake_error.log'
-call neomake#configure#automake('w')
+au BufRead,BufNewFile *.sld set filetype=scheme
 
 " typing λ
 imap <C-l> <C-k>*l
