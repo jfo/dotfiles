@@ -7,7 +7,7 @@ vim.o.foldnestmax = 10
 vim.o.ignorecase = true
 vim.o.list = true
 vim.o.listchars = 'tab:| ,trail:▫'
-vim.o.number = true
+vim.o.number = false
 vim.o.wrap = false
 vim.o.wrapscan = false
 vim.o.ruler = true
@@ -17,15 +17,56 @@ vim.o.smartcase = true
 vim.o.smartindent = true
 vim.o.softtabstop = 2
 vim.o.tabstop = 8
-vim.o.wildmode = 'longest,list,full'
+-- live completion menu on the : / ? command line
+vim.o.wildmode = 'noselect:lastused,full'
+vim.api.nvim_create_autocmd('CmdlineChanged', {
+  pattern = { ':', '/', '?' },
+  callback = function() vim.fn.wildtrigger() end,
+})
 vim.o.synmaxcol = 240
 vim.o.signcolumn = 'yes'
 vim.o.mouse = 'a'
 vim.o.termguicolors = true
 
+-- popups: rounded borders on every float (hover, signature help, diagnostics)
+-- and on the completion menu
+vim.o.winborder = 'rounded'
+vim.o.pumborder = 'rounded'
+vim.o.pummaxwidth = 60
+vim.o.completeopt = 'menuone,noselect,popup,fuzzy'
+
+-- a terminal paints a border's whole cell, so a tinted float background leaks
+-- half a cell outside the rounded line. Give floats and the completion menu
+-- the editor background and let the line alone frame them. Reapplied on every
+-- colorscheme switch.
+local function float_hl()
+  local border = { fg = vim.api.nvim_get_hl(0, { name = 'Comment', link = false }).fg }
+  vim.api.nvim_set_hl(0, 'NormalFloat', { link = 'Normal' })
+  vim.api.nvim_set_hl(0, 'FloatBorder', border)
+  vim.api.nvim_set_hl(0, 'Pmenu', { link = 'Normal' })
+  vim.api.nvim_set_hl(0, 'PmenuBorder', border)
+end
+float_hl()
+vim.api.nvim_create_autocmd('ColorScheme', { callback = float_hl })
+
 vim.g.mapleader = '\\'
 
 require("ghostty-navigator").setup()
+
+require('fzf-lua').setup({})
+
+local gitsigns = require('gitsigns')
+gitsigns.setup({
+  -- same keys gitgutter used
+  on_attach = function(buf)
+    local map = function(lhs, rhs) vim.keymap.set('n', lhs, rhs, { buf = buf }) end
+    map(']c', function() gitsigns.nav_hunk('next') end)
+    map('[c', function() gitsigns.nav_hunk('prev') end)
+    map('<leader>hp', gitsigns.preview_hunk)
+    map('<leader>hs', gitsigns.stage_hunk)
+    map('<leader>hu', gitsigns.reset_hunk)
+  end,
+})
 
 -- do not jump to next match immediately
 vim.keymap.set('n', '*', function()
@@ -120,6 +161,16 @@ vim.lsp.config('tsc', {
 })
 vim.lsp.enable('tsc')
 
+-- autotriggered LSP completion in the native popup menu
+vim.api.nvim_create_autocmd('LspAttach', {
+  callback = function(args)
+    local client = vim.lsp.get_client_by_id(args.data.client_id)
+    if client:supports_method('textDocument/completion') then
+      vim.lsp.completion.enable(true, client.id, args.buf, { autotrigger = true })
+    end
+  end,
+})
+
 vim.diagnostic.config({
  virtual_text = { spacing = 1, prefix = ">", current_line = true },
  signs = true,
@@ -167,38 +218,12 @@ vim.api.nvim_create_autocmd('FileType', {
   end,
 })
 
--- https://github.com/neovim/neovim/issues/23526#issuecomment-1539580310
--- much faster than the plugin, nasty as hell though
-local ns = vim.api.nvim_create_namespace('CurlineDiag')
-vim.opt.updatetime = 100
-vim.api.nvim_create_autocmd('LspAttach',{
-  callback = function(args)
-    vim.api.nvim_create_autocmd('CursorHold', {
-      buffer = args.buf,
-      callback = function()
-        pcall(vim.api.nvim_buf_clear_namespace,args.buf,ns, 0, -1)
-        local hi = { 'Error', 'Warn','Info','Hint'}
-        local curline = vim.api.nvim_win_get_cursor(0)[1]
-        local diagnostics = vim.diagnostic.get(args.buf, {lnum =curline - 1})
-        local virt_texts = { { (' '):rep(4) } }
-        for _, diag in ipairs(diagnostics) do
-          virt_texts[#virt_texts + 1] = {diag.message, 'Diagnostic'..hi[diag.severity]}
-        end
-        vim.api.nvim_buf_set_extmark(args.buf, ns, curline - 1, 0,{
-          virt_text = virt_texts,
-          hl_mode = 'combine'
-        })
-      end
-    })
-  end
-})
-
-vim.api.nvim_create_autocmd("LspAttach", {
-  callback = function(args)
-    local client = vim.lsp.get_client_by_id(args.data.client_id)
-    client.server_capabilities.semanticTokensProvider = nil
-  end,
-});
+-- vim.api.nvim_create_autocmd("LspAttach", {
+--   callback = function(args)
+--     local client = vim.lsp.get_client_by_id(args.data.client_id)
+--     client.server_capabilities.semanticTokensProvider = nil
+--   end,
+-- });
 
 -- :Prettier formats the whole buffer, keeping the view. On error the buffer is
 -- left alone and prettier's message is shown. Prefers the project's prettier.
@@ -227,7 +252,6 @@ local mappings = {
   ['gD'] = vim.lsp.buf.implementation,
   -- ['<c-k>'] = vim.lsp.buf.signature_help,
   ['1gD'] = vim.lsp.buf.type_definition,
-  ['gr'] = vim.lsp.buf.references,
   ['g0'] = vim.lsp.buf.document_symbol,
   ['gW'] = vim.lsp.buf.workspace_symbol,
   ['gd'] = vim.lsp.buf.declaration,

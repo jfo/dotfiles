@@ -108,12 +108,12 @@ nnoremap <leader>T :call ToggleTodo('global')<CR>
 " PLUGINS
 " ------------------------------------------------------------------------------
 call plug#begin('~/.vim/plugged')
-Plug 'airblade/vim-gitgutter'
+Plug 'lewis6991/gitsigns.nvim'
 " Plug 'tmm/ghostty-navigator.nvim', { 'do': 'make' }
 Plug 'RestartDK/ghostty-navigator.nvim'
 Plug 'jfo/vim-runners'
 Plug 'junegunn/fzf', { 'dir': '~/.fzf', 'do': './install --all' }
-Plug 'junegunn/fzf.vim'
+Plug 'ibhagwan/fzf-lua'
 Plug 'neovim/nvim-lspconfig'
 Plug 'nvim-treesitter/nvim-treesitter', {'do': ':TSUpdate'}
 " consider [oil](https://github.com/stevearc/oil.nvim) as a replacement for
@@ -129,7 +129,7 @@ Plug 'tpope/vim-surround'
 
 " color schemes
 Plug 'Mofiqul/vscode.nvim'
-Plug 'morhetz/gruvbox'
+Plug 'ellisonleao/gruvbox.nvim'
 Plug 'nordtheme/vim'
 Plug 'overcache/NeoSolarized'
 Plug 'plan9-for-vimspace/acme-colors'
@@ -172,10 +172,10 @@ nmap <leader>d :NERDTreeToggle<CR>
 nmap <leader>f :NERDTreeFind<CR>
 let g:NERDSpaceDelims=1
 
-" Holy shit FZF
-nmap <C-P> :Files<CR>
-nmap <leader>b :Buffers<CR>
-nmap gl :Lines<CR>
+" Holy shit FZF (fzf-lua)
+nmap <C-P> <cmd>FzfLua files<CR>
+nmap <leader>b <cmd>FzfLua buffers<CR>
+nmap gl <cmd>FzfLua lines<CR>
 
 " comment strings for the built-in gc
 autocmd FileType sild set commentstring=;\ %s
