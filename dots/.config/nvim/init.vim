@@ -130,12 +130,12 @@ Plug 'tpope/vim-surround'
 " color schemes
 Plug 'Mofiqul/vscode.nvim'
 Plug 'ellisonleao/gruvbox.nvim'
-Plug 'nordtheme/vim'
-Plug 'overcache/NeoSolarized'
+Plug 'gbprod/nord.nvim'
+Plug 'maxmx03/solarized.nvim'
 Plug 'plan9-for-vimspace/acme-colors'
 call plug#end()
 
-nnoremap <F5> :colorscheme NeoSolarized<CR>
+nnoremap <F5> :colorscheme solarized<CR>
 nnoremap <F6> :colorscheme nord<CR>
 nnoremap <F7> :colorscheme gruvbox<CR>
 nnoremap <F8> :colorscheme vscode<CR>
